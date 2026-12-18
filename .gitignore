@@ -1,0 +1,8 @@
+test-profile-*/
+dist/
+*.zip
+*.zst
+/*.png
+preview.mjs
+.DS_Store
+Thumbs.db

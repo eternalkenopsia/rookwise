@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Rookwise</title>
+<link rel="stylesheet" href="popup.css">
+<header>
+  <div class="brand"><img src="rook.svg" width="31" height="31" alt="">Rookwise</div>
+  <small><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></svg>Stockfish 19 Lite</small>
+</header>
+<main>
+  <section id="settings" aria-label="Engine settings">
+    <div class="strength">
+      <label for="elo">Target Elo</label>
+      <label class="switch">Full strength<input type="checkbox" role="switch" id="full"></label>
+    </div>
+    <div class="range">
+      <input id="elo" type="number" min="500" max="3000" value="1500" required title="500–3000" aria-describedby="rating-info">
+      <div class="track">
+        <input id="rating" type="range" min="500" max="3000" value="1500" aria-label="Target Elo">
+        <span>500</span><span>3000</span>
+      </div>
+    </div>
+    <div id="rating-info"></div>
+  </section>
+  <section id="tools" aria-label="Board display">
+    <label class="row switch">
+      <svg viewBox="0 0 24 24"><path d="M4 20 19 5m-9 0h9v9M4 13l4-4m3 11 4-4"/></svg>
+      Ranked arrows<input type="checkbox" role="switch" id="auto" checked>
+    </label>
+    <label class="row switch">
+      <svg viewBox="0 0 24 24"><path d="M10.3 4.2a2 2 0 0 1 3.4 0l8 14a1.8 1.8 0 0 1-1.6 2.7H3.9a1.8 1.8 0 0 1-1.6-2.7zM12 9v4m0 4h.01"/></svg>
+      Blunder warnings<input type="checkbox" role="switch" id="blunders" aria-describedby="rating-info">
+    </label>
+    <details id="opening-menu">
+      <summary class="row">
+        <svg viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>
+        <strong>Opening</strong><span id="selected-opening">Off</span>
+        <svg class="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </summary>
+      <div id="library">
+        <input type="search" id="opening-query" placeholder="Search openings, variations or ECO codes" aria-label="Search openings" autocomplete="off">
+        <div id="filters">
+          <button data-group="all" aria-pressed="true">All</button>
+          <button data-group="popular">Popular</button>
+          <button data-group="defense">Defenses</button>
+          <button data-group="gambit">Gambits</button>
+        </div>
+        <div id="book-actions"><span id="match-count" aria-live="polite"></span><button id="clear-opening">Turn off</button></div>
+        <div id="opening-list" aria-label="Opening results"></div>
+      </div>
+    </details>
+    <div id="book-status" role="status" hidden></div>
+  </section>
+  <section id="analysis" aria-label="Position analysis">
+    <div id="result" aria-live="polite">
+      <div id="status">Reading position</div>
+      <h1 id="move">Checking the board…</h1>
+      <div id="board" hidden></div>
+      <div id="choices" hidden></div>
+      <div id="detail"></div>
+      <p id="line" hidden></p>
+      <div id="mistake" hidden></div>
+    </div>
+    <div id="actions">
+      <button id="refresh" class="primary">
+        <svg viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M4 9a8.3 8.3 0 0 1 14-3l2 5M4 13l2 5a8.3 8.3 0 0 0 14-3"/></svg>
+        Read board
+      </button>
+      <button id="enter" aria-expanded="false" aria-controls="manual">
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 15h8"/></svg>
+        Enter FEN
+      </button>
+    </div>
+    <form id="manual" hidden>
+      <label for="fen">Position (FEN)</label>
+      <textarea id="fen" placeholder="Paste a FEN position" rows="3" spellcheck="false" maxlength="160" required></textarea>
+      <div class="form-actions"><button type="button" id="cancel">Cancel</button><button class="primary">Analyze position</button></div>
+    </form>
+  </section>
+</main>
+<footer>
+  <svg viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM9 12l2 2 4-5"/></svg>
+  <span>Use for study and practice. Follow the fair play rules of each chess site.</span>
+</footer>
+<script src="arrows.js"></script>
+<script type="module" src="popup.js"></script>
+</html>

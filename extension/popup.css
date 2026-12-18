@@ -1,0 +1,97 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#0b1426;--line:#22324b;--muted:#9cacc6;--blue:#77abff;--panel:#13223b;scrollbar-width:thin;scrollbar-color:#385070 var(--bg)}
+body{margin:0;width:386px;background:var(--bg);color:#eff5ff;font:14px/1.4 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header,.brand,header small,.strength,.switch,.row,.range,button,footer,#actions,.form-actions,#filters,#book-actions{display:flex;align-items:center;gap:10px}
+header,.strength,#book-actions{justify-content:space-between}
+header{height:64px;background:#0e1930;border-bottom:1px solid var(--line);padding:0 20px}
+.brand{font-size:22px;font-weight:650;letter-spacing:-.8px;gap:8px}
+header small{gap:7px;color:#b2c2db;font-size:12px}
+svg:not(#board svg){width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+header small svg,footer svg,button svg{width:16px!important;height:16px!important}
+main{padding:0 22px}
+#settings{padding:17px 0 15px}
+.strength,.row,.row strong,form label{font-weight:550}
+.strength .switch{font-weight:400;font-size:13px;color:#becde3}
+.switch,summary,button,input[type=range],input[type=checkbox]{cursor:pointer}
+input,textarea,button{font:inherit;color:inherit;margin:0}
+input[type=checkbox]{appearance:none;width:34px;height:20px;border-radius:20px;background:#364660;padding:3px;flex:none;margin-left:auto}
+input[type=checkbox]:before{display:block;content:'';width:14px;height:14px;border-radius:50%;background:white}
+input:checked[type=checkbox]{background:#407ff2}
+input:checked:before{transform:translateX(14px)}
+:focus-visible{outline:2px solid #90bdff;outline-offset:3px}
+.range{gap:16px;margin:13px 0 8px}
+#elo,textarea,#opening-query{background:#101f36;border:1px solid #354969;padding:9px 11px;border-radius:7px;width:100%}
+#elo{width:78px;text-align:center;padding:6px;font-size:18px;font-weight:600;appearance:textfield}
+#elo::-webkit-inner-spin-button{appearance:none}
+#elo:invalid{border-color:salmon}
+:disabled{opacity:.5}
+.track{flex:1;display:grid;grid-template-columns:1fr 1fr;color:var(--muted);font-size:11px}
+.track span:last-child{text-align:right}
+#rating{appearance:none;width:100%;height:18px;grid-column:span 2;background:linear-gradient(to right,#659dff var(--fill),#304362 var(--fill)) center/100% 4px no-repeat}
+#rating::-moz-range-thumb{width:13px;height:13px;border:2px solid #83b3ff;border-radius:50%;background:white}
+#rating::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border:2px solid #83b3ff;border-radius:50%;background:white}
+#rating-info,#detail,#book-actions,footer,#mistake small{font-size:12px;color:var(--muted)}
+#tools{border-block:1px solid var(--line);padding:7px 0}
+.row{height:42px;gap:12px;list-style:none}
+.row svg{color:#98b3db}
+.row:hover,summary:hover{color:var(--blue)}
+summary::-webkit-details-marker{display:none}
+#selected-opening{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b5c5df;font-weight:400}
+.chevron{margin-left:-7px}
+details[open] .chevron{transform:rotate(90deg)}
+#book-status{font-size:12px;color:#d1b3ff;padding-bottom:7px}
+body:has(details[open]) :is(#settings,#tools>label,#analysis,footer,#book-status){display:none}
+#library{padding:6px 0}
+#filters{gap:2px;margin-top:12px}
+button{border:1px solid #304463;border-radius:7px;background:#162641;justify-content:center;padding:10px;gap:8px;font-weight:600;font-size:13px}
+button:hover{background:#233b61}
+.primary{background:#346ee1;border-color:#487de5}
+.primary:hover{background:#407ff2}
+#library button{background:none;border:0;padding:7px 9px;color:#b9c9e2}
+#filters button{flex:auto}
+#library button:hover,#library button[aria-pressed=true]{background:#1b3359;color:#acd0ff}
+#clear-opening:disabled{visibility:hidden}
+#opening-list{height:312px;overflow:auto;scrollbar-width:thin}
+#opening-list button{text-align:left;display:block;width:100%;border-top:1px solid var(--line);padding:10px;color:white}
+#opening-list small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:3px}
+#analysis{padding:16px 0}
+#result{display:grid;grid-template-columns:152px 1fr;column-gap:14px;align-items:center}
+#result>*{grid-column:1/-1}
+#result.empty{background:#101f38 url(knight.svg) right center/auto 100% no-repeat;border-radius:9px;padding:17px;display:block}
+.empty #detail{max-width:205px;font-size:13px;color:#acbdd6}
+.empty #status{display:none}
+#status{color:var(--blue);font-size:11px;font-weight:600;letter-spacing:1px;margin-bottom:8px}
+h1{font-size:18px;letter-spacing:-.4px;margin:0 0 5px}
+#actions,.form-actions{margin-top:13px;display:grid;grid-template-columns:1.2fr 1fr}
+.form-actions{grid-template-columns:1fr 1.6fr}
+textarea{display:block;margin-top:8px;font:13px/1.4 Consolas,monospace;resize:vertical}
+#analysis:has(form:not([hidden])) :is(#actions,#result:not(.error)){display:none}
+.error{margin-bottom:12px}
+#board:not([hidden]){display:grid;grid-template-columns:repeat(8,19px);grid-column:1;position:relative;overflow:hidden;border-radius:5px}
+#board i{height:19px;background:#d3dff1;color:#101a30;text-align:center;font:17px/19px "Segoe UI Symbol",sans-serif}
+#board .dark{background:#6686ae}
+#board .white{color:white;-webkit-text-stroke:.7px #12203a}
+#board svg{position:absolute;width:100%;height:100%;inset:0}
+#choices{grid-column:2}
+#choices div{display:grid;grid-template-columns:30px 1fr auto;align-items:center;padding:5px 6px;border-bottom:1px solid var(--line);font-size:13px}
+#choices span:first-child{color:var(--color);grid-row:span 2;font-weight:600}
+#choices span:nth-child(2){font-weight:650;font-size:15px}
+#choices span:nth-child(3){grid-column:2;grid-row:2;color:var(--muted);font-size:12px}
+#choices div:last-child{background:#152845;border-radius:5px;border:none}
+#board:not([hidden])~#detail{margin-top:7px;color:#b9d1f6}
+#line{margin:4px 0 0;font:13px Consolas,monospace;word-spacing:3px}
+#mistake{color:#ffb6ba;margin-top:8px;font-size:12px}
+#mistake strong,#mistake small{display:block}
+footer{padding:13px 22px 15px;border-top:1px solid var(--line);align-items:flex-start}
+footer svg{margin-top:2px}
+#opening-list button{border-radius:0}
+#opening-list button[aria-pressed=true]{border-radius:6px}
+body:has(#board:not([hidden])) header{height:51px}
+body:has(#board:not([hidden])) #settings{padding:9px 0}
+body:has(#board:not([hidden])) .range{margin:6px 0}
+body:has(#board:not([hidden])) .row{height:34px}
+body:has(#board:not([hidden])) #tools{padding:3px 0}
+body:has(#board:not([hidden])) #analysis{padding:10px 0}
+body:has(#board:not([hidden])) footer{padding-block:8px}
+body:has(#board:not([hidden])) #actions{margin-top:8px}

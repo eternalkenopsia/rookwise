@@ -1,0 +1,18 @@
+Rookwise 1.0 is licensed under GPLv3. See Copying.txt.
+Stockfish.js 19 Lite single-threaded, npm stockfish 19.0.2 (GPLv3)
+Source and build instructions: https://github.com/nmrugg/stockfish.js/tree/v19.0.2
+The .js and .wasm files are unmodified from the npm package.
+chess.js 1.4.0 (BSD-2-Clause), see chess-license.txt
+https://github.com/jhlywa/chess.js/tree/v1.4.0
+
+
+Opening names and lines from the Lichess chess-openings project, CC0 1.0.
+https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074
+Source files a.tsv through e.tsv. See openings-cc0.txt.
+Compiled and supplemented with additional move orders by build-book.mjs.
+
+Rating statistics derived from the Lichess open database (CC0 1.0).
+https://database.lichess.org/
+https://database.lichess.org/standard/lichess_db_standard_rated_2025-01.pgn.zst
+First 96 MiB, SHA256 afd7a89a760f486577a0de4d9b635766249bf2eefe48bb95c8bc5bcf366d329d
+Aggregated with build-ratings.mjs. No player names or game IDs are bundled.
