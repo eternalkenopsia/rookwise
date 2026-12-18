@@ -164,7 +164,7 @@ function draw(game, flipped, moves, book, blunder) {
     const warning=RookwiseArrows.draw(svg,moves || [],flipped,book,blunder)
     if (warning) {
       const title=document.createElement('strong')
-      title.textContent='Blunder · '+warning.san+'?? → '+warning.reply
+      title.textContent=warning.label+' · '+warning.san+warning.mark+' → '+warning.reply
       const evidence=document.createElement('small')
       evidence.textContent=warning.evidence
       mistake.replaceChildren(title,warning.motive+' · '+warning.consequence,evidence)

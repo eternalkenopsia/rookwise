@@ -2,7 +2,7 @@ import {position,play} from './position.js'
 
 const worth={p:1,n:3,b:3,r:5,q:9,k:100}
 
-export function temptations(fen,moves,profile=null) {
+export function temptations(fen,moves,profile=null,shallow=null) {
   const best=moves[0]
   if (moves.length!==3 || best.unit!=='cp' || best.score < -175 ||
       best.score > 300 || best.depth<8) return []
@@ -31,16 +31,19 @@ export function temptations(fen,moves,profile=null) {
     const castles=move.san.startsWith('O-O')
     let priority=(threat?6:0)+(develops?2:0)+(check?3:0)+(castles?3:0)+
       (gain ? 3+Math.min(gain,4) : 0)
+    const depth=shallow?.get(move.lan) || 0
+    const promising=depth>=(!profile || profile.rating<1200 ? 3 : profile.rating<1800 ? 5 : 6)
+    if (promising) priority+=8+depth
     if (!priority && !seen) continue
     if (profile) {
       const {mistakes}=profile.stats
       const type=gain ? 0 : check ? 1 : castles ? 2 : 'nb'.includes(move.piece) ? 3 : 4
       const share=mistakes[type]/mistakes.reduce((a,b)=>a+b,0)
-      priority+=share*8+seen*10
+      priority+=share*8+(seen ? 30+seen*10 : 0)
     }
     const motive=threat?'Attacks a major piece':gain?'Tempting capture':
-      check?'Tempting check':castles?'Castling':develops?'Routine development':'Played in this position'
-    candidates.push({uci:move.lan,san:move.san,priority,motive,seen})
+      check?'Tempting check':castles?'Castling':develops?'Routine development':promising?'Looks sound at low depth':'Played in this position'
+    candidates.push({uci:move.lan,san:move.san,priority,motive,seen,promising})
   }
   return candidates.sort((a,b)=>b.priority-a.priority).slice(0,4)
 }
@@ -50,6 +53,7 @@ export function temptations(fen,moves,profile=null) {
 export function findBlunder(fen,best,candidates,lines,profile=null) {
   const reference=lines.find(line=>line.uci===best.uci)
   if (!reference || reference.unit!=='cp' || reference.depth<8) return null
+  let selected=null, highest=-Infinity
   for (const candidate of candidates) {
     const line=lines.find(item=>item.uci===candidate.uci)
     if (!line || line.depth!==reference.depth || line.variation.length<2) continue
@@ -63,17 +67,35 @@ export function findBlunder(fen,best,candidates,lines,profile=null) {
     }
     if (line.unit==='mate') {
       if (line.score>=0 || line.score < -4) continue
-    } else if (loss<200 || line.score>0) continue
+    } else if (!profile) {
+      if (loss<200 || line.score>0) continue
+    } else {
+      const minimum=profile.rating<1000 ? 75 : profile.rating<1800 ? 50 : 40
+      if (loss<minimum || (loss<100 && reference.depth<10)) continue
+      if (!candidate.seen && (loss>=(profile.rating<1200 ? 400 : 200) ||
+          (profile.rating>=1800 && !candidate.promising))) continue
+    }
     const game=position(fen)
     play(game,line.uci)
     const reply=play(game,line.variation[1])
-    if (!reply.captured && !game.isCheck()) continue
+    if (!profile && !reply.captured && !game.isCheck()) continue
+    const drop=line.unit==='mate' ? Infinity : loss
+    const mark=drop>=200 ? '??' : drop>=100 ? '?' : '?!'
+    const label=drop>=200 ? 'Blunder' : drop>=100 ? 'Mistake' : 'Inaccuracy'
+    // Prefer actual examples, then weight popularity by the band's observed
+    // loss distribution. A rare catastrophic miss shouldn't crowd out a slip.
+    const bin=[25,50,100,200,400,800].filter(n=>drop>=n).length
+    const frequency=profile?.stats.losses[bin] || 1
+    const weight=(candidate.seen ? 100+Math.log(candidate.seen) : candidate.priority/12)
+      +Math.log(frequency)
+    if (weight<=highest) continue
+    highest=weight
     const consequence=line.unit==='mate' ? 'Mate in '+Math.abs(line.score)
-      : 'Drops '+(loss/100).toFixed(1)+' pawns in evaluation'
+      : 'Evaluation loss '+(loss/100).toFixed(2)
     const evidence=!profile ? 'Unrated example' : candidate.seen
       ? 'Lichess '+profile.band+' · played in '+candidate.seen+' of '+profile.total+' samples'
       : 'Estimated for '+profile.band+' · no exact example'
-    return {...candidate,reply:reply.san,consequence,evidence}
+    selected={...candidate,label,mark,reply:reply.san,consequence,evidence}
   }
-  return null
+  return selected
 }

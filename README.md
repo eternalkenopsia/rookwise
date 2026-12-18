@@ -2,7 +2,7 @@
 
 Rookwise analyzes chess positions locally with Stockfish 19 Lite. Compare three candidate moves, explore opening lines or paste a FEN to study a position offline.
 
-[Chromium releases](https://github.com/eternalkenopsia/rookwise/releases/tag/chromium-v1.1) · [Firefox releases](https://github.com/eternalkenopsia/rookwise/releases/tag/firefox-v1.1)
+[Chromium releases](https://github.com/eternalkenopsia/rookwise/releases/tag/chromium-v1.0) · [Firefox releases](https://github.com/eternalkenopsia/rookwise/releases/tag/firefox-v1.0)
 
 ## Installation
 
@@ -30,15 +30,15 @@ Target Elo defaults to 1500. Use the slider or enter a whole number from 500 to 
 
 From 1320 to 3000 the Elo pick uses Stockfish's native limit. From 500 to 1319 it is simulated. When a position has at least ten moves in the selected rating band, Rookwise samples legal moves according to how often those players chose them. Otherwise a short extra search evaluates the legal moves and approximates the distribution of evaluation losses in the selected band. Individual picks can vary. These levels have not been calibrated against Chess.com ratings.
 
-## Plausible blunders
+## Typical mistakes
 
-Turn on **Blunder warnings** in the popup for an optional red **??** arrow. This setting defaults to off. The arrow marks a mistake to avoid. The popup shows the tempting idea, the opponent's reply and the estimated consequence. If the purple opening guide already needs the fourth arrow, it takes priority.
+Turn on **Typical mistakes** for a red arrow marked **?!** (inaccuracy), **?** (mistake) or **??** (blunder). This setting defaults to off. The arrow marks a mistake to avoid. The popup shows the tempting idea, the opponent's reply and the estimated consequence. If the purple opening guide already needs the fourth arrow, it takes priority.
 
 The offline sample includes 313,046 rated games from the January 2025 Lichess database. Exact move counts cover 13,551 common positions in the first seven moves. Ratings are grouped into 500–799, then 200-point bands from 800–999 through 2400–2599, and 2600+. For example, 1500 uses 1400–1599. The sample combines time controls and is not representative of every player. The counts measure moves played in matching positions, not how many people played them.
 
 With ten or more observations in the band, Rookwise considers moves that occurred in at least 0.5% of those observations. With fewer examples, it also considers plausible captures, checks, threats, castling and development, weighted by the band's mistake types. The popup distinguishes observed moves from estimates. Higher ratings use more conservative fallback rules. The 2600+ band requires an observed example.
 
-Rookwise tests up to four candidates. The extra Stockfish search takes about 0.45 seconds. A warning requires an immediate check or capture in reply and either a forced mate against the mover within four moves or a drop of at least two pawns in evaluation to an equal or worse position. No warning means no qualifying example was found.
+Rookwise checks up to four alternatives in a second 0.45-second search. Rated examples can include quiet replies and missed advantages. The minimum evaluation loss is 0.75 pawns below 1000, 0.50 at 1000–1799 and 0.40 above that. Losses under one pawn require depth 10. Recorded moves take priority, weighted by popularity and how often the rating band lost that much evaluation. Where data is sparse, estimates also consider moves that looked competitive at shallow search depths. These thresholds are heuristics. Full strength keeps the stricter tactical warnings. If no move qualifies, no warning appears.
 
 Try this position in the FEN field. Developing the knight with Nf6 attacks the queen but permits Qxf7#.
 

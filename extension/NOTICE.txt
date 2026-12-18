@@ -1,4 +1,4 @@
-Rookwise 1.1 is licensed under GPLv3. See Copying.txt.
+Rookwise 1.0 is licensed under GPLv3. See Copying.txt.
 Stockfish.js 19 Lite single-threaded, npm stockfish 19.0.2 (GPLv3)
 Source and build instructions: https://github.com/nmrugg/stockfish.js/tree/v19.0.2
 The .js and .wasm files are unmodified from the npm package.

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Rookwise • Chess Helper",
   "description": "Local chess analysis and opening guidance for Chess.com and Lichess.",
-  "version": "1.1",
+  "version": "1.0",
   "permissions": [
     "activeTab",
     "scripting",

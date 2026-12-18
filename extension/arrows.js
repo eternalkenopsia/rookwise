@@ -52,12 +52,12 @@ globalThis.RookwiseArrows = (() => {
         cx+=sx
         cy+=sy
       }
-      labels.push({cx,cy,color,rank:mistake ? '??' : i<moves.length ? i+1 : '★',promotion:uci[4]?.toUpperCase()})
+      labels.push({cx,cy,color,rank:mistake ? (warning.mark || '??') : i<moves.length ? i+1 : '★',promotion:uci[4]?.toUpperCase()})
     }
     for (const {cx,cy,color,rank,promotion} of labels) {
       const g=svgNode('g',{transform:`translate(${cx} ${cy})`})
       g.append(svgNode('circle',{r:.205,fill:'#102625',stroke:color,'stroke-width':.04}))
-      const size=promotion ? .19 : rank==='??' ? .24 : .29
+      const size=promotion ? .19 : String(rank).length===2 ? .24 : .29
       const text=svgNode('text',{'text-anchor':'middle',y:size*.35,fill:color,
         'font-family':'Arial, sans-serif','font-weight':'bold','font-size':size})
       text.textContent=String(rank)+(promotion || '')

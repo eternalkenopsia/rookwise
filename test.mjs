@@ -57,6 +57,15 @@ const scores=[0,-50,-200].map((score,i)=>({score,unit:'cp',uci:ranked[i].uci}))
 assert.equal(estimatedPick(profileFor('',500),scores,()=>.62),scores[1].uci)
 assert.equal(estimatedPick(profileFor('',1300),scores,()=>.62),scores[0].uci)
 console.log('Rated move samples and simulated strength passed')
+const alternate=[ranked[0],ranked[1],{...ranked[2],uci:'g8h6'}]
+const quiet={uci:'d8f6',score:-35,unit:'cp',depth:15,variation:['d8f6','b1c3']}
+const example=score=>findBlunder(trap,alternate[0],temptations(trap,alternate,sample),
+  [alternate[0],threat,{...quiet,score}],sample)
+assert.equal(example(-35).mark,'?!')
+assert.equal(example(-35).reply,'Nc3')
+assert.match(example(-35).evidence,/19 of 127/)
+assert.equal(example(-95).mark,'?')
+assert.equal(example(-5).mark,'??')
 const checkTrap=changes=>findBlunder(trap,ranked[0],tempting,[ranked[0],{...threat,...changes}])
 assert.equal(checkTrap({}).reply,'Qxf7#')
 assert.equal(checkTrap({score:1}),null)
@@ -228,11 +237,13 @@ const server=http.createServer((req,res)=>{
  }
  await run(trapFen)
  const mistake=document.querySelector('#mistake')
- check(!mistake.hidden && mistake.textContent.includes('Nf6?? → Qxf7#'))
- check(mistake.textContent.includes('13 of 127'))
- check(document.querySelectorAll('#board svg path').length===4 && document.querySelector('#board svg').textContent==='??321')
+ const marked=mistake.querySelector('strong')?.textContent.match(/· (.+?)([?!]+) → /)
+ check(!mistake.hidden && marked && marked[2].length<=2)
+ const counts=${JSON.stringify(Object.fromEntries(new Chess(trap).moves().map(san=>[san,sample.seen(san)])))}
+ check(counts[marked[1]] && mistake.textContent.includes(counts[marked[1]]+' of 127'))
+ check(document.querySelectorAll('#board svg path').length===4 && document.querySelector('#board svg').textContent===marked[2]+'321')
  await run('${new Chess().fen()}')
- check(mistake.hidden && document.querySelectorAll('#board svg path').length===3)
+ check(document.querySelectorAll('#board svg path').length===(mistake.hidden ? 3 : 4))
  const setRating=async level=>{
    commands.length=0
    slider.value=String(level)

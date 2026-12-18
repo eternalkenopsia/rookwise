@@ -10,7 +10,7 @@ function value({unit,score}) {
 
 // UCI streams one line per rank. Keep a complete set together even if the
 // clock stops the next depth halfway through reporting its alternatives.
-export function collectLines(count) {
+export function collectLines(count, shallow) {
   let batch = [], complete = []
   return {
     add(data) {
@@ -24,7 +24,15 @@ export function collectLines(count) {
       if (rank!==batch.length+1 || rank>count ||
           batch.some(line=>line.depth!==depth || line.uci===uci)) return
       batch.push({uci,depth,variation,unit,score:Number(value)})
-      if (batch.length===count) complete = batch
+      if (batch.length===count) {
+        complete = batch
+        if (shallow && depth>=3 && depth<=7) {
+          for (const move of batch.slice(0,3)) {
+            if (move.unit==='cp' && batch[0].unit==='cp' && batch[0].score-move.score<=35)
+              shallow.set(move.uci,Math.max(depth,shallow.get(move.uci)||0))
+          }
+        }
+      }
     },
     get(limit=3) {
       const candidates = complete.length ? complete : batch
@@ -45,7 +53,8 @@ export function search(fen, target, done, fail, blunders=false) {
   // Limited Stockfish can move its fourth choice to the first slot in the
   // final output. Include all four candidates before ranking by score.
   const count = Math.min(native ? 4 : 3, legal.length)
-  let lines = collectLines(count)
+  const shallow=blunders && profile ? new Map() : null
+  let lines = collectLines(count,shallow)
   let ranked, candidates, timeout, probeCount
   let cancelled = false
   const worker = new Worker('stockfish-19-lite-single.js')
@@ -86,7 +95,7 @@ export function search(fen, target, done, fail, blunders=false) {
       for (const move of moves) move.san = play(position(fen),move.uci).san
       const pickSan = observed || play(game,data.split(' ')[1]).san
       ranked={moves,pickSan,observed:Boolean(observed)}
-      candidates=blunders ? temptations(fen,moves,profile) : []
+      candidates=blunders ? temptations(fen,moves,profile,shallow) : []
       if (!candidates.length && !sampleAll) return finish()
       // Reuse the worker for a short unrestricted check of the tempting
       // alternatives. The original top three and Elo pick stay intact.
