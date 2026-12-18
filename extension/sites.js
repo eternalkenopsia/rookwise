@@ -3,42 +3,20 @@ import {Chess} from './chess.js'
 const pieces={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q',king:'k'}
 const start=new Chess().fen()
 const layout=fen=>fen.split(' ')[0]
-const selectors={
-  'lichess.org':'.main-board cg-board, .cg-wrap cg-board',
-  '365chess.com':'.board-b72b1',
-  'chesskid.com':'.chess-board__board, wc-chess-board, chess-board',
-  'database.chessbase.com':'[boardalignment]'
-}
-
 function placement(board,flip) {
   const cells=Array(64).fill('1')
   const rect=board.getBoundingClientRect()
-  for (const el of board.querySelectorAll('piece:not(.ghost),.piece,[data-piece],[squareindex][class*="ChessPiece"]')) {
-    const cls=el.className
-    if (typeof cls!=='string') continue
-    const long=cls.match(/(white|black)\s*(king|queen|bishop|knight|rook|pawn)/i)
-    const short=el.dataset.piece || cls.match(/\b([wb][kqrbnp])\b/)?.[1]
-    if (!long && !short) continue
-    const white=long ? long[1].toLowerCase()==='white' : short[0]==='w'
-    const piece=long ? pieces[long[2].toLowerCase()] : short[1].toLowerCase()
-    let index
-    if(el.hasAttribute('squareindex')){
-      const n=Number(el.getAttribute('squareindex'))
-      index=(7-n%8)*8+Math.floor(n/8)
-    } else {
-      const square=el.closest('[data-square]')?.dataset.square
-      const code=cls.match(/square-(\d)(\d)\b/)
-      if(square) index=(8-Number(square[1]))*8+square.charCodeAt(0)-97
-      else if(code) index=(8-Number(code[2]))*8+Number(code[1])-1
-      else {
-        const r=el.getBoundingClientRect()
-        const x=(r.left+r.width/2-rect.left)*8/rect.width-.5
-        const y=(r.top+r.height/2-rect.top)*8/rect.height-.5
-        if(Math.abs(x-Math.round(x))>.05 || Math.abs(y-Math.round(y))>.05) return ''
-        index=Math.round(y)*8+Math.round(x)
-        if(flip) index=63-index
-      }
-    }
+  for (const el of board.querySelectorAll('piece:not(.ghost)')) {
+    const classes=el.className.split(/\s+/)
+    const piece=pieces[classes.find(name=>pieces[name])]
+    if(!piece) continue
+    const white=classes.includes('white')
+    const r=el.getBoundingClientRect()
+    const x=(r.left+r.width/2-rect.left)*8/rect.width-.5
+    const y=(r.top+r.height/2-rect.top)*8/rect.height-.5
+    if(Math.abs(x-Math.round(x))>.08 || Math.abs(y-Math.round(y))>.08) return ''
+    let index=Math.round(y)*8+Math.round(x)
+    if(flip) index=63-index
     if(cells[index]!=='1') return ''
     cells[index]=white?piece.toUpperCase():piece
   }
@@ -80,42 +58,39 @@ export function recover(key,previous,notation) {
   return match
 }
 
-export function boardRect(board){
-  const first=board.querySelector('[squareindex="0"]')
-  const last=board.querySelector('[squareindex="63"]')
-  if(!first || !last) return board.getBoundingClientRect()
-  const a=first.getBoundingClientRect(),b=last.getBoundingClientRect()
-  return {left:Math.min(a.left,b.left),top:Math.min(a.top,b.top),width:a.width*8,height:a.height*8}
+// Round move tags vary. Read SAN leaves within the game panel only.
+export function notation(root) {
+  if (!root) return []
+  const moves=[]
+  for(const node of root.querySelectorAll('*')) {
+    if(node.childElementCount) continue
+    const token=node.textContent.trim().replace(/^\d+\.+\s*/,'').replace(/[?!]+$/,'')
+    if(/^(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=?[QRBN])?|[O0]-[O0](?:-[O0])?)[+#]?$/.test(token))
+      moves.push(token)
+  }
+  return moves
 }
 
-let previous='',lastKey='',lastBoard,cache=''
-export function snapshot(host,readPage) {
-  const selector=selectors[host]
-  if(!selector) return null
-  const board=[...document.querySelectorAll(selector)].filter(b=>b.clientWidth>150)
+let previous='',lastKey='',lastBoard,cache='',retry=0
+export function snapshot(host) {
+  if(host!=='lichess.org') return null
+  const board=[...document.querySelectorAll('cg-board')].filter(b=>b.clientWidth>150)
     .sort((a,b)=>b.clientWidth-a.clientWidth)[0]
   if(!board) return null
   if(lastBoard!==board){previous='';lastKey='';lastBoard=board}
-  const flipped=!!board.closest('.orientation-black,.flipped,.board-flipped') ||
-    board.querySelector('[data-square]')?.dataset.square==='h1' ||
-    board.querySelector('.coordinates text')?.textContent==='1' ||
-    (board.hasAttribute('boardalignment') && board.getAttribute('boardalignment')!=='default')
-  let fen=''
-  if(host==='lichess.org') fen=document.querySelector('input.copyable, .analyse__underboard input[aria-label="FEN"]')?.value || ''
-  if(host==='365chess.com') fen=document.querySelector('#ab-fen,#be-fen,input[id*="fen" i]')?.value || ''
-  if(host==='chesskid.com') fen=readPage(board)
+  const flipped=!!board.closest('.orientation-black')
+  let fen=document.querySelector('input.copyable, .analyse__underboard input[aria-label="FEN"]')?.value || ''
   if(!fen.includes('/') || fen.split(' ').length!==6) {
     const key=placement(board,flipped)
     if(!key) return null
-    if(lastKey!==key || !cache && performance.now()-retry>1200){
+    if(lastKey!==key || !cache && performance.now()-retry>1000){
       retry=performance.now()
-      const moves=[...document.querySelectorAll('[class*="CBMove_movePart__"],.round__app move,.analyse__moves move,.study__moves move,.move-node,.node')].map(e=>e.textContent.trim())
-      cache=recover(key,previous,moves)
+      const root=document.querySelector('.round__app, .analyse__moves, .study__moves')
+      cache=recover(key,previous || start,notation(root))
       lastKey=key
     }
     fen=cache
-  } else {lastKey=''}
+  } else lastKey=''
   if(fen) previous=fen
   return {board,flipped,fen}
 }
-let retry=0

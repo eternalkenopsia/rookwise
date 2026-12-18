@@ -7,7 +7,7 @@ import {position,play,readBoard} from './extension/position.js'
 import {collectLines} from './extension/search.js'
 import {bookMove,findOpenings} from './extension/book.js'
 import {Chess} from './extension/chess.js'
-import {recover,snapshot} from './extension/sites.js'
+import {recover,snapshot,notation} from './extension/sites.js'
 const replay=new Chess()
 const initial=replay.fen()
 replay.move('e4')
@@ -16,17 +16,22 @@ replay.move('c5')
 assert.equal(recover(replay.fen().split(' ')[0],null,['1.e4','c5']),replay.fen())
 assert.equal(recover(replay.fen().split(' ')[0],initial,[]),replay.fen())
 assert.equal(recover(replay.fen().split(' ')[0],null,[]),'')
-const fakeBoard={clientWidth:400,closest:()=>null,querySelector:()=>null,hasAttribute:()=>false,
-  getBoundingClientRect:()=>({width:400,height:400,left:0,top:0}),
-  querySelectorAll:()=>new Chess().board().flat().filter(Boolean).map(p=>({
-    className:'piece '+p.color+p.type+' square-'+(p.square.charCodeAt(0)-96)+p.square[1],
-    dataset:{},hasAttribute:()=>false,closest:()=>null
-  }))}
-globalThis.document={querySelectorAll:s=>s.includes("CBMove")?[]:[fakeBoard],querySelector:()=>({value:initial})}
-for(const site of ['chesskid.com','lichess.org','365chess.com']) {
-  assert.equal(snapshot(site,()=> '').fen,initial)
+const panel={querySelectorAll:()=>['1','e4','e5','2','Nf3','Nc6'].map(textContent=>({textContent}))}
+assert.deepEqual(notation(panel),['e4','e5','Nf3','Nc6'])
+const gameView=new Chess()
+for(const san of notation(panel)) gameView.move(san)
+for(const flip of [false,true]) {
+  const fakeBoard={clientWidth:400,closest:()=>flip,
+    getBoundingClientRect:()=>({width:400,height:400,left:0,top:0}),
+    querySelectorAll:()=>gameView.board().flat().filter(Boolean).map(p=>{
+      const x=p.square.charCodeAt(0)-97,y=8-Number(p.square[1])
+      return {className:(p.color==='w'?'white ':'black ')+['king','queen','rook','bishop','knight','pawn']['kqrbnp'.indexOf(p.type)],
+        getBoundingClientRect:()=>({width:50,height:50,left:50*(flip?7-x:x),top:50*(flip?7-y:y)})}
+    })}
+  globalThis.document={querySelectorAll:()=>[fakeBoard],querySelector:s=>s.includes('round__app')?panel:null}
+  assert.equal(snapshot('lichess.org').fen,gameView.fen())
 }
-assert.equal(snapshot('other.example',()=>initial),null)
+assert.equal(snapshot('other.example'),null)
 import {temptations,findBlunder} from './extension/blunders.js'
 import {estimatedPick,normalizeRating,observedPick,profileFor} from './extension/ratings.js'
 const trap='r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3'
@@ -260,4 +265,3 @@ server.listen(0,'127.0.0.1',()=>{
  child=spawn(process.argv[2],['-headless','-no-remote','-profile',profile,'http://127.0.0.1:'+server.address().port+'/popup.html'],{windowsHide:true,stdio:'inherit'})
  setTimeout(()=>finish(1),60000)
 })
-

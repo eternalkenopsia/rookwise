@@ -275,9 +275,19 @@ async function refresh() {
     if (/^https:\/\/(www\.)?chess\.com\//.test(tab.url)) {
       tabId = tab.id
       ;[{result}] = await api.scripting.executeScript({target:{tabId:tab.id},world:'MAIN',func:readBoard})
-    } else if (tab.url && api.runtime.getManifest().host_permissions.some(pattern=>new URL(pattern).origin===new URL(tab.url).origin)) {
+    } else if (tab.url && new URL(tab.url).origin==='https://lichess.org') {
       tabId=tab.id
-      result=await api.tabs.sendMessage(tab.id,'rookwise-board')
+      const read=()=>api.tabs.sendMessage(tab.id,'rookwise-board')
+      result=await read().catch(()=>null)
+      // Tabs opened before the extension was installed may have no listener.
+      if (!result) {
+        await api.scripting.executeScript({target:{tabId},files:['arrows.js','overlay.js']})
+      }
+      for (let attempt=0; !result?.fen && attempt<5; attempt++) {
+        await new Promise(resolve=>setTimeout(resolve,200))
+        result=await read()
+      }
+      result ||= {}
     }
   } catch { result = {} }
   if (request!==id) return

@@ -1,8 +1,10 @@
 (() => {
+  if (globalThis.rookwiseOverlayLoaded) return
+  globalThis.rookwiseOverlayLoaded=true
   const api=globalThis.browser ?? globalThis.chrome
   const host=location.hostname.replace(/^www\./,'')
   let sites,flipped=false
-  if(host!=='chess.com' && host!=='127.0.0.1') import(api.runtime.getURL('sites.js')).then(module=>{sites=module;scan()})
+  if(host==='lichess.org') import(api.runtime.getURL('sites.js')).then(module=>{sites=module;scan()})
   const url=api.runtime.getURL('engine.html')
   const frame=document.createElement('iframe')
   frame.src=url
@@ -21,7 +23,7 @@
       arrow.style.display='none'
       return
     }
-    const rect=sites ? sites.boardRect(board) : board.getBoundingClientRect()
+    const rect=board.getBoundingClientRect()
     const flip=flipped
     if (drawn!==result || orientation!==flip) {
       RookwiseArrows.draw(arrow,result.moves || [],flip,result.book,result.blunder)
@@ -54,7 +56,7 @@
     let next=''
     board=null
     if (!document.hidden && sites) {
-      const state=sites.snapshot(host,pageFen)
+      const state=sites.snapshot(host)
       board=state?.board
       next=state?.fen || ""
       flipped=!!state?.flipped

@@ -2,7 +2,7 @@
 
 Rookwise analyzes chess positions locally with Stockfish 19 Lite. Compare three candidate moves, explore opening lines or paste a FEN to study a position offline.
 
-[Chromium releases](https://github.com/eternalkenopsia/rookwise/releases/tag/chromium-v1.0) · [Firefox releases](https://github.com/eternalkenopsia/rookwise/releases/tag/firefox-v1.0)
+[Chromium releases](https://github.com/eternalkenopsia/rookwise/releases/tag/chromium-v1.1) · [Firefox releases](https://github.com/eternalkenopsia/rookwise/releases/tag/firefox-v1.1)
 
 ## Installation
 
@@ -11,7 +11,7 @@ Download and extract the ZIP for your browser. The browser packages are unsigned
 * **Chromium 111+** — Open `chrome://extensions`, enable Developer mode, select Load unpacked and choose the extracted folder.
 * **Firefox 142+** — Open `about:debugging#/runtime/this-firefox`, select Load Temporary Add-on and choose the extracted manifest.json. Firefox removes temporary installations on restart.
 
-Grant access for each site you want to use, then refresh its open tabs. Use the analysis board or bot practice. [Chess.com prohibits engine assistance during games against people](https://www.chess.com/legal/fair-play).
+Grant access for Chess.com and Lichess, then refresh its open tabs. Use the analysis board or bot practice. [Chess.com prohibits engine assistance during games against people](https://www.chess.com/legal/fair-play).
 
 <img src="docs/analysis.png" width="320" alt="Rookwise showing three candidate moves and their evaluations">
 
@@ -21,9 +21,6 @@ Grant access for each site you want to use, then refresh its open tabs. Use the 
 | --- | --- |
 | Chess.com | [Analysis](https://www.chess.com/analysis) |
 | Lichess | [Analysis](https://lichess.org/analysis) |
-| ChessBase | [Online database](https://database.chessbase.com/) |
-| ChessKid | [Play Computer](https://www.chesskid.com/play/computer) |
-| 365Chess | [Analysis board](https://www.365chess.com/analysis_board.php) |
 
 Use standard chess positions. When no FEN is available, Rookwise reconstructs positions from the starting layout, observed legal moves or the visible move list. Open the board before starting a game. If a custom position or a jump in history cannot be reconstructed, use Enter FEN. Other pages and signed-in play modes may use different board layouts.
 
@@ -67,7 +64,7 @@ Stockfish searches for about 1.6 seconds. The line below the board is one possib
 
     7k/8/5KQ1/8/8/8/8/8 w - - 0 1
 
-Site access allows automatic board reading on the five supported sites. The toolbar also uses activeTab and scripting for manual reads. Extension storage saves preferences. The engine runs locally. No account, telemetry or remote analysis service is used.
+Site access allows automatic board reading on Chess.com and Lichess. The toolbar also uses activeTab and scripting for manual reads. Extension storage saves preferences. The engine runs locally. No account, telemetry or remote analysis service is used.
 
 ## Development
 
