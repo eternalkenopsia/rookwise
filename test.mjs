@@ -7,9 +7,18 @@ import {position,play,readBoard} from './extension/position.js'
 import {collectLines} from './extension/search.js'
 import {bookMove,findOpenings} from './extension/book.js'
 import {Chess} from './extension/chess.js'
-import {recover,snapshot,notation} from './extension/sites.js'
+import {recover,snapshot,notation,isPlayerTurn} from './extension/sites.js'
 const replay=new Chess()
 const initial=replay.fen()
+for (const [host,path] of [['chess.com','/game/live/123'],['lichess.org','/game/Puy5bXR0kSyD']]) {
+  const black=initial.replace(' w ',' b ')
+  assert.equal(isPlayerTurn(initial,false,host,path),true)
+  assert.equal(isPlayerTurn(black,false,host,path),false)
+  assert.equal(isPlayerTurn(initial,true,host,path),false)
+  assert.equal(isPlayerTurn(black,true,host,path),true)
+}
+assert.equal(isPlayerTurn(initial,true,'lichess.org','/analysis'),true)
+assert.equal(isPlayerTurn(initial,false,'lichess.org','/abcdefgh/black'),false)
 replay.move('e4')
 assert.equal(recover(replay.fen().split(' ')[0],initial,[]),replay.fen())
 replay.move('c5')

@@ -3,6 +3,20 @@ import {Chess} from './chess.js'
 const pieces={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q',king:'k'}
 const start=new Chess().fen()
 const layout=fen=>fen.split(' ')[0]
+
+// Live game boards normally put the player's pieces at the bottom.
+// Analysis and review boards remain free to analyze either side.
+export function isPlayerTurn(fen,flipped,host,path) {
+  if (!fen) return false
+  if (/^\/(?:analysis|study|training|practice|editor|explorer)(?:\/|$)/i.test(path)) return true
+  const live=host==='chess.com'
+    ? /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:game\/(?:live\/\d+|\d+)|play\/(?:online|computer))(?:\/|$)/i.test(path)
+    : host==='lichess.org' && /^\/(?:game\/[a-zA-Z0-9]{8,12}|[a-zA-Z0-9]{8})(?:\/(?:white|black))?\/?$/.test(path)
+  if (!live) return true
+  const explicit=host==='lichess.org' && path.match(/\/(white|black)\/?$/)?.[1]
+  const color=explicit ? (explicit==='white'?'w':'b') : flipped?'b':'w'
+  return fen.split(' ')[1]===color
+}
 function placement(board,flip) {
   const cells=Array(64).fill('1')
   const rect=board.getBoundingClientRect()

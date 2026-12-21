@@ -4,7 +4,7 @@
   const api=globalThis.browser ?? globalThis.chrome
   const host=location.hostname.replace(/^www\./,'')
   let sites,flipped=false
-  if(host==='lichess.org') import(api.runtime.getURL('sites.js')).then(module=>{sites=module;scan()})
+  import(api.runtime.getURL('sites.js')).then(module=>{sites=module;scan()})
   const url=api.runtime.getURL('engine.html')
   const frame=document.createElement('iframe')
   frame.src=url
@@ -55,7 +55,7 @@
   function scan() {
     let next=''
     board=null
-    if (!document.hidden && sites) {
+    if (!document.hidden && sites && host==='lichess.org') {
       const state=sites.snapshot(host)
       board=state?.board
       next=state?.fen || ""
@@ -68,6 +68,7 @@
         flipped=board.classList.contains('flipped')
       }
     }
+    if (next && sites && !sites.isPlayerTurn(next,flipped,host,location.pathname)) next=''
     if (next && !frame.isConnected) {
       ready=false
       document.body.append(frame,arrow)
