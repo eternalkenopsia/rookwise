@@ -17,7 +17,7 @@
   arrow.id='rookwise-arrow'
   arrow.style.cssText='position:fixed;pointer-events:none;z-index:1000;opacity:.97;display:none'
   let drawn, orientation
-  let board,fen='',ready=false,result
+  let board,fen='',ready=false,result,waiting=false
   function render() {
     if ((!result?.moves?.length && !result?.book) || !board?.isConnected) {
       arrow.style.display='none'
@@ -53,6 +53,7 @@
     return fen
   }
   function scan() {
+    if (!sites) return
     let next=''
     board=null
     if (!document.hidden && sites && host==='lichess.org') {
@@ -68,7 +69,8 @@
         flipped=board.classList.contains('flipped')
       }
     }
-    if (next && sites && !sites.isPlayerTurn(next,flipped,host,location.pathname)) next=''
+    waiting=Boolean(next && sites && !sites.isPlayerTurn(next,flipped,host,location.pathname))
+    if (waiting) next=''
     if (next && !frame.isConnected) {
       ready=false
       document.body.append(frame,arrow)
@@ -81,7 +83,7 @@
     render()
   }
   api.runtime.onMessage.addListener((message,sender,reply)=>{
-    if (message==='rookwise-board') { scan(); reply({fen,flipped}) }
+    if (message==='rookwise-board') { scan(); reply({fen,flipped,waiting}) }
     if (message==='rookwise-current') reply(result?.moves?.length ? result : null)
   })
   document.addEventListener('visibilitychange',scan)

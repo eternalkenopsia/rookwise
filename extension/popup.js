@@ -1,7 +1,7 @@
 import {search} from './search.js'
 import {normalizeRating,profileFor} from './ratings.js'
 import {bookMove,findOpenings,openingNamed} from './book.js'
-import {position, play, readBoard} from './position.js'
+import {position, play} from './position.js'
 const $ = selector => document.querySelector(selector)
 const board = $('#board'), line = $('#line')
 const choices = $('#choices')
@@ -272,15 +272,15 @@ async function refresh() {
   try {
     const api = globalThis.browser ?? globalThis.chrome
     const [tab] = await api.tabs.query({active:true,currentWindow:true})
-    if (/^https:\/\/(www\.)?chess\.com\//.test(tab.url)) {
-      tabId = tab.id
-      ;[{result}] = await api.scripting.executeScript({target:{tabId:tab.id},world:'MAIN',func:readBoard})
-    } else if (tab.url && new URL(tab.url).origin==='https://lichess.org') {
+    if (/^https:\/\/(?:www\.)?(?:chess\.com|lichess\.org)\//.test(tab.url || '')) {
       tabId=tab.id
       const read=()=>api.tabs.sendMessage(tab.id,'rookwise-board')
       result=await read().catch(()=>null)
       // Tabs opened before the extension was installed may have no listener.
       if (!result) {
+        if (new URL(tab.url).hostname.endsWith('chess.com')) {
+          await api.scripting.executeScript({target:{tabId},world:'MAIN',files:['reader.js']})
+        }
         await api.scripting.executeScript({target:{tabId},files:['arrows.js','overlay.js']})
       }
       for (let attempt=0; !result?.fen && attempt<5; attempt++) {
@@ -291,6 +291,12 @@ async function refresh() {
     }
   } catch { result = {} }
   if (request!==id) return
+  if (result?.waiting) {
+    show('LIVE GAME','Waiting for your turn','Suggestions resume when it is your turn.')
+    manual(false)
+    showOpening()
+    return
+  }
   if (result?.fen) return analyze(result.fen,result.flipped,tabId)
   show('BOARD', result?'Board unavailable':'No board detected',
     result?'Refresh the page or enter the position using FEN.':'Open a supported board or enter a FEN position.')
