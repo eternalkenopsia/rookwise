@@ -11,6 +11,7 @@ const rating=$('#rating')
 const storage = (globalThis.browser ?? globalThis.chrome)?.storage
 const auto = $('#auto')
 const blunders = $('#blunders'), mistake = $('#mistake')
+const drawMode = $('#draw')
 let current, opening='', group='all'
 const menu=$('#opening-menu'), query=$('#opening-query'), list=$('#opening-list')
 
@@ -26,7 +27,7 @@ function showOpening() {
   const game=position(current.fen)
   current.book=bookMove(game,opening)
   status.textContent=current.book
-    ? '★ '+(game.turn()==='w'?'White':'Black')+' · '+current.book.san+' · Purple opening arrow'
+    ? '★ '+(game.turn()==='w'?'White':'Black')+' · '+current.book.san+' · Opening arrow'
     : 'Outside the selected line · Stockfish only'
   draw(game,current.flipped,current.moves,current.book,current.blunder)
 }
@@ -120,6 +121,10 @@ function saveSettings() {
   storage?.local.set(settings)
 }
 auto.onchange = saveSettings
+drawMode.onchange=()=>{
+  storage?.local.set({draw:drawMode.checked})
+  if (current) analyze(current.fen,current.flipped,current.tabId)
+}
 blunders.onchange = () => {
   storage?.local.set({blunders:blunders.checked})
   try { localStorage.setItem('blunders',String(blunders.checked)) } catch { /* Optional fallback. */ }
@@ -161,7 +166,7 @@ function draw(game, flipped, moves, book, blunder) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg')
     svg.setAttribute('viewBox','0 0 8 8')
     svg.setAttribute('aria-hidden','true')
-    const warning=RookwiseArrows.draw(svg,moves || [],flipped,book,blunder)
+    const warning=RookwiseArrows.draw(svg,moves || [],flipped,book,blunder,current?.drawMove)
     if (warning) {
       const title=document.createElement('strong')
       title.textContent=warning.label+' · '+warning.san+warning.mark+' → '+warning.reply
@@ -227,15 +232,18 @@ async function analyze(raw, flipped, tabId) {
   }
   timer = setTimeout(fail,15000)
   try {
-    const display = ({moves,pickSan,blunder,observed}) => {
+    const display = ({moves,pickSan,blunder,observed,drawLoss,drawMove}) => {
       if (request!==id) return
       try {
         const {depth,variation}=moves[0]
         current.moves=moves
         current.blunder=blunder
+        current.drawMove=drawMove
         draw(game,flipped,moves,current.book,blunder)
         const source=target>=1320 ? '' : observed ? ' · sampled move' : ' · estimated'
         show(side.toUpperCase()+' TO MOVE · DEPTH '+depth,'',
+          drawMode.checked ? '½ Draw-seeking suggestion · '+pickSan+
+            (drawLoss==null ? ' · no opponent sample' : ' · opponent loss '+Math.round(drawLoss)+' cp') :
           target ? target+' Elo pick · '+pickSan+source : 'Full strength')
         showChoices(moves)
         if (variation.length>1) {
@@ -255,11 +263,12 @@ async function analyze(raw, flipped, tabId) {
         try { cached = await api.tabs.sendMessage(tabId,'rookwise-current') }
         catch { break }
         if (cached?.moves?.length && cached.fen===raw && cached.target===target &&
+            !!cached.draw===drawMode.checked &&
             cached.blunders===checkBlunders) return display(cached)
         await new Promise(resolve=>setTimeout(resolve,200))
       }
     }
-    if (request===id) worker = search(fen,target,display,fail,checkBlunders)
+    if (request===id) worker = search(fen,target,display,fail,checkBlunders,drawMode.checked ? {} : null)
   } catch { fail() }
 }
 
@@ -321,7 +330,8 @@ async function start() {
     blunders.checked=localStorage.getItem('blunders')==='true'
   } catch { /* Storage disabled. */ }
   if (storage) {
-    const saved = await storage.local.get(['auto','target','opening','blunders'])
+    const saved = await storage.local.get(['auto','target','opening','blunders','draw'])
+    drawMode.checked=saved.draw ?? false
     blunders.checked=saved.blunders ?? false
     opening=saved.opening ?? opening
     auto.checked = saved.auto !== false

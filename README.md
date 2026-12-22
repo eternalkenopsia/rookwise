@@ -13,7 +13,7 @@ Download and extract the ZIP for your browser. The browser packages are unsigned
 
 Grant access for Chess.com and Lichess, then refresh its open tabs. Use the analysis board or bot practice. [Chess.com prohibits engine assistance during games against people](https://www.chess.com/legal/fair-play).
 
-<img src="docs/analysis.png" width="320" alt="Rookwise showing three candidate moves and their evaluations">
+<img src="docs/draw-seeking.png" width="386" alt="Rookwise popup with Draw seeking enabled and a separate half-symbol draw arrow">
 
 ## Supported boards
 
@@ -25,6 +25,8 @@ Grant access for Chess.com and Lichess, then refresh its open tabs. Use the anal
 Use standard chess positions. When no FEN is available, Rookwise reconstructs positions from the starting layout, observed legal moves or the visible move list. Open the board before starting a game. If a custom position or a jump in history cannot be reconstructed, use Enter FEN. Other pages and signed-in play modes may use different board layouts.
 
 ## Playing strength
+
+**Draw seeking** adds a lavender arrow marked **½**. The numbered arrows continue to show the three highest-rated engine moves. Draw seeking favors evaluations closer to zero among the top eight full-strength candidates. It limits the allowed evaluation loss using a local estimate from up to eight observed opponent moves. The estimate uses centipawn loss, which differs from site accuracy scores. Without observations it uses a 35-centipawn limit. This mode overrides the Elo pick and cannot guarantee a draw. It is intended for analysis and permitted practice.
 
 Target Elo defaults to 1500. Use the slider or enter a whole number from 500 to 3000 and commit the change to rerun analysis. The popup saves your choice locally. The three ranked arrows show the best moves. The separate Elo pick and red warning use your selected rating. Full strength disables the rating limit and shows unrated warnings.
 

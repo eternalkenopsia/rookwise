@@ -1,6 +1,7 @@
 import {position,play} from './position.js'
 import {temptations,findBlunder} from './blunders.js'
 import {estimatedPick,normalizeRating,observedPick,profileFor} from './ratings.js'
+import {chooseDraw} from './draw.js'
 
 // Scores are relative to the side to move. Prefer faster wins and slower losses.
 function value({unit,score}) {
@@ -41,21 +42,21 @@ export function collectLines(count, shallow) {
   }
 }
 
-export function search(fen, target, done, fail, blunders=false) {
+export function search(fen, target, done, fail, blunders=false, draw=null) {
   const game = position(fen)
   target=normalizeRating(target)
-  const native=target!==null && target>=1320
-  const simulated=target!==null && !native
+  const native=!draw && target!==null && target>=1320
+  const simulated=!draw && target!==null && !native
   const profile=profileFor(fen,target)
   const legal=game.moves()
   const observed=simulated ? observedPick(profile,legal) : null
   const sampleAll=simulated && !observed
   // Limited Stockfish can move its fourth choice to the first slot in the
   // final output. Include all four candidates before ranking by score.
-  const count = Math.min(native ? 4 : 3, legal.length)
+  const count = Math.min(draw ? 8 : native ? 4 : 3, legal.length)
   const shallow=blunders && profile ? new Map() : null
   let lines = collectLines(count,shallow)
-  let ranked, candidates, timeout, probeCount
+  let ranked, candidates, timeout, probeCount, reference
   let cancelled = false
   const worker = new Worker('stockfish-19-lite-single.js')
   function finish(blunder=null) {
@@ -76,7 +77,7 @@ export function search(fen, target, done, fail, blunders=false) {
     if (data==='readyok') {
       worker.postMessage('position fen '+fen)
       if (ranked) {
-        const roots=[ranked.moves[0].uci,...candidates.map(c=>c.uci)]
+        const roots=[reference.uci,...candidates.map(c=>c.uci)]
         worker.postMessage('go movetime 450'+(sampleAll ? '' : ' searchmoves '+roots.join(' ')))
       } else worker.postMessage('go movetime 1600')
     }
@@ -88,14 +89,19 @@ export function search(fen, target, done, fail, blunders=false) {
         if (sampleAll && probe.length) {
           ranked.pickSan=play(position(fen),estimatedPick(profile,probe)).san
         }
-        return finish(findBlunder(fen,ranked.moves[0],candidates,probe,profile))
+        return finish(findBlunder(fen,reference,candidates,probe,profile))
       }
-      const moves = lines.get()
+      const all = lines.get(draw ? count : 3)
+      const selected=draw ? chooseDraw(all,draw.averageLoss) : null
+      const moves=all.slice(0,3)
       if (!moves.length) return finish()
       for (const move of moves) move.san = play(position(fen),move.uci).san
+      if (selected) selected.san=play(position(fen),selected.uci).san
       const pickSan = observed || play(game,data.split(' ')[1]).san
-      ranked={moves,pickSan,observed:Boolean(observed)}
-      candidates=blunders ? temptations(fen,moves,profile,shallow) : []
+      reference=all[0]
+      ranked={moves,pickSan:draw ? selected?.san : pickSan,observed:Boolean(observed),
+        draw:!!draw,drawMove:selected,drawLoss:draw?.averageLoss ?? null}
+      candidates=blunders ? temptations(fen,all.slice(0,3),profile,shallow) : []
       if (!candidates.length && !sampleAll) return finish()
       // Reuse the worker for a short unrestricted check of the tempting
       // alternatives. The original top three and Elo pick stay intact.

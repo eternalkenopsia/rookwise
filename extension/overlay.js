@@ -17,7 +17,7 @@
   arrow.id='rookwise-arrow'
   arrow.style.cssText='position:fixed;pointer-events:none;z-index:1000;opacity:.97;display:none'
   let drawn, orientation
-  let board,fen='',ready=false,result,waiting=false
+  let board,fen='',observed='',ready=false,result,waiting=false
   function render() {
     if ((!result?.moves?.length && !result?.book) || !board?.isConnected) {
       arrow.style.display='none'
@@ -26,14 +26,14 @@
     const rect=board.getBoundingClientRect()
     const flip=flipped
     if (drawn!==result || orientation!==flip) {
-      RookwiseArrows.draw(arrow,result.moves || [],flip,result.book,result.blunder)
+      RookwiseArrows.draw(arrow,result.moves || [],flip,result.book,result.blunder,result.drawMove)
       drawn=result
       orientation=flip
     }
     Object.assign(arrow.style,{display:'block',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'})
   }
   function send() {
-    if (ready) frame.contentWindow.postMessage({position:fen},'*')
+    if (ready) frame.contentWindow.postMessage({position:fen,observed,waiting},'*')
   }
   window.addEventListener('message',event=>{
     if (!frame.isConnected || event.source!==frame.contentWindow || !url.startsWith(event.origin+'/')) return
@@ -70,14 +70,16 @@
       }
     }
     waiting=Boolean(next && sites && !sites.isPlayerTurn(next,flipped,host,location.pathname))
+    const raw=next
     if (waiting) next=''
     if (next && !frame.isConnected) {
       ready=false
       document.body.append(frame,arrow)
     }
-    if (next!==fen) {
+    if (next!==fen || raw!==observed) {
       result=null
       fen=next
+      observed=raw
       send()
     }
     render()

@@ -8,6 +8,11 @@ import {collectLines} from './extension/search.js'
 import {bookMove,findOpenings} from './extension/book.js'
 import {Chess} from './extension/chess.js'
 import {recover,snapshot,notation,isPlayerTurn} from './extension/sites.js'
+import {chooseDraw} from './extension/draw.js'
+const drawLines=[120,80,40,0].map((score,i)=>({unit:'cp',score,uci:String(i)}))
+assert.equal(chooseDraw(drawLines,60).score,80)
+assert.equal(chooseDraw(drawLines,null).score,120)
+assert.equal(chooseDraw([{unit:'mate',score:2}]).score,2)
 const replay=new Chess()
 const initial=replay.fen()
 for (const [host,path] of [['chess.com','/game/live/123'],['lichess.org','/game/Puy5bXR0kSyD']]) {
@@ -188,6 +193,8 @@ const server=http.createServer((req,res)=>{
  for (const flip of [true,false]) {
    check(RookwiseArrows.draw(sample,trio,flip,null,extra)===extra)
    check(sample.textContent==='??321' && sample.querySelectorAll('path').length===4)
+   RookwiseArrows.draw(sample,trio,flip,null,null,trio[0])
+   check(sample.textContent.includes('½') && sample.querySelectorAll('path').length===4)
    check(!RookwiseArrows.draw(sample,trio,flip,{uci:'c2c4'},extra))
    check(sample.textContent==='★321' && sample.querySelectorAll('path').length===4)
    check(!RookwiseArrows.draw(sample,trio,flip,null,trio[0]))
